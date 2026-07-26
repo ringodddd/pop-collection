@@ -1,0 +1,83 @@
+import { useEffect } from 'react'
+import { createPortal } from 'react-dom'
+import { X } from 'lucide-react'
+import { RatingBadge } from '@/components/RatingBadge'
+import { categoryById } from '@/config/categories'
+import type { CollectionEntry } from '@/types/collection'
+
+/** 照片灯箱：接近全屏的大图 + 底部渐变蒙版文字，Esc / 点击空白关闭 */
+export function PhotoLightbox({ entry, open, onClose }: {
+  entry: CollectionEntry
+  open: boolean
+  onClose: () => void
+}) {
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+    }
+  }, [open, onClose])
+
+  if (!open || !entry.photo) return null
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${entry.name} 的照片`}
+    >
+      <button
+        type="button"
+        aria-label="关闭"
+        onClick={onClose}
+        className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+      >
+        <X size={18} />
+      </button>
+
+      <div
+        className="relative flex max-h-full max-w-full items-center justify-center"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <img
+          src={entry.photo}
+          alt={entry.name}
+          className="max-h-[92vh] max-w-[94vw] rounded-lg object-contain shadow-2xl"
+        />
+
+        {/* 底部渐变蒙版 + 文字 */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 rounded-b-lg bg-gradient-to-t from-black/85 via-black/45 to-transparent px-5 pb-5 pt-20">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div className="min-w-0">
+              <h3 className="text-xl font-semibold text-white">{entry.name}</h3>
+              <p className="mt-1 text-sm text-white/70">
+                {entry.year != null && <span>{entry.year} 年</span>}
+                {entry.year != null && (entry.district || entry.date) && <span className="mx-1.5">·</span>}
+                {entry.district && <span>📍 {entry.district}</span>}
+                {entry.district && entry.date && <span className="mx-1.5">·</span>}
+                {entry.date && (
+                  <span>
+                    {categoryById(entry.category).datePrefix} {entry.date}
+                  </span>
+                )}
+              </p>
+              {entry.note && (
+                <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-white/85">{entry.note}</p>
+              )}
+            </div>
+            <RatingBadge rating={entry.rating} withLabel className="border-white/25 bg-black/40 backdrop-blur" />
+          </div>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  )
+}
