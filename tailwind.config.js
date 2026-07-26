@@ -48,6 +48,25 @@ module.exports = {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        /* ── Kimi 设计令牌色（指向 index.css 的 CSS 变量；calc(<alpha-value> * 100%) 使 /10、/25 等透明度修饰符可用） ── */
+        label: {
+          primary: "color-mix(in oklab, var(--label-primary) calc(<alpha-value> * 100%), transparent)",
+          secondary: "color-mix(in oklab, var(--label-secondary) calc(<alpha-value> * 100%), transparent)",
+          tertiary: "color-mix(in oklab, var(--label-tertiary) calc(<alpha-value> * 100%), transparent)",
+          quaternary: "color-mix(in oklab, var(--label-quaternary) calc(<alpha-value> * 100%), transparent)",
+        },
+        fill: {
+          f1: "color-mix(in oklab, var(--fill-f1) calc(<alpha-value> * 100%), transparent)",
+          f2: "color-mix(in oklab, var(--fill-f2) calc(<alpha-value> * 100%), transparent)",
+          f3: "color-mix(in oklab, var(--fill-f3) calc(<alpha-value> * 100%), transparent)",
+        },
+        separator: "color-mix(in oklab, var(--separator-s1) calc(<alpha-value> * 100%), transparent)",
+        status: {
+          green: "color-mix(in oklab, var(--status-green) calc(<alpha-value> * 100%), transparent)",
+          danger: "color-mix(in oklab, var(--status-danger) calc(<alpha-value> * 100%), transparent)",
+          blue: "color-mix(in oklab, var(--status-blue) calc(<alpha-value> * 100%), transparent)",
+        },
+        mask: "color-mix(in oklab, var(--mask-base) calc(<alpha-value> * 100%), transparent)",
       },
       borderRadius: {
         xl: "calc(var(--radius) + 4px)",

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { Plus } from 'lucide-react'
+import { Film, Gamepad2, Plus } from 'lucide-react'
+import { Button } from '@/components/Button'
 import { EntryCard } from '@/components/EntryCard'
 import {
   Select,
@@ -46,12 +47,14 @@ export function MediaSection({ category, entries, onAdd, onEdit, onDelete }: Med
     return sorted
   }, [entries, yearFilter, sortKey])
 
+  const EmptyIcon = category === 'game' ? Gamepad2 : Film
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-1.5">
         {years.length > 0 && (
           <>
-            <FilterChip active={yearFilter === 'all'} onClick={() => setYearFilter('all')} activeClass={cat.tabActive}>
+            <FilterChip active={yearFilter === 'all'} onClick={() => setYearFilter('all')}>
               全部
             </FilterChip>
             {years.map((y) => (
@@ -59,7 +62,6 @@ export function MediaSection({ category, entries, onAdd, onEdit, onDelete }: Med
                 key={y}
                 active={yearFilter === String(y)}
                 onClick={() => setYearFilter(String(y))}
-                activeClass={cat.tabActive}
               >
                 {y}
               </FilterChip>
@@ -68,7 +70,7 @@ export function MediaSection({ category, entries, onAdd, onEdit, onDelete }: Med
         )}
         <div className="ml-auto flex items-center gap-2">
           <Select value={sortKey} onValueChange={(v) => setSortKey(v as SortKey)}>
-            <SelectTrigger className="h-8 w-[112px] rounded-full border-neutral-200 bg-white text-xs text-neutral-600 shadow-none">
+            <SelectTrigger className="h-8 w-[112px] rounded-[10px] border-neutral-200 bg-white text-sm text-neutral-600 shadow-none">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -77,19 +79,20 @@ export function MediaSection({ category, entries, onAdd, onEdit, onDelete }: Med
               <SelectItem value="newest">按收录时间</SelectItem>
             </SelectContent>
           </Select>
-          <button
-            type="button"
-            onClick={onAdd}
-            className="inline-flex h-8 items-center gap-1 rounded-full bg-neutral-900 px-3.5 text-xs font-medium text-white transition-colors hover:bg-neutral-700"
-          >
-            <Plus size={14} strokeWidth={2.5} />
+          <Button type="button" variant="primary" size={32} onClick={onAdd}>
+            <Plus />
             {cat.addLabel}
-          </button>
+          </Button>
         </div>
       </div>
 
       {visible.length === 0 ? (
-        <EmptyState text={yearFilter === 'all' ? '还没有收藏，点右上角添加吧' : '这个年份还没有收藏'} />
+        <EmptyState
+          icon={<EmptyIcon size={48} strokeWidth={1.2} />}
+          text={yearFilter === 'all' ? '还没有收藏，先添加一条吧' : '这个年份还没有收藏'}
+          onAdd={onAdd}
+          actionLabel={cat.addLabel}
+        />
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {visible.map((e) => (
@@ -101,10 +104,9 @@ export function MediaSection({ category, entries, onAdd, onEdit, onDelete }: Med
   )
 }
 
-function FilterChip({ active, onClick, activeClass, children }: {
+function FilterChip({ active, onClick, children }: {
   active: boolean
   onClick: () => void
-  activeClass: string
   children: React.ReactNode
 }) {
   return (
@@ -112,8 +114,8 @@ function FilterChip({ active, onClick, activeClass, children }: {
       type="button"
       onClick={onClick}
       className={cn(
-        'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
-        active ? activeClass : 'border-neutral-200 bg-white text-neutral-500 hover:bg-neutral-50',
+        'h-7 rounded-full px-3 text-sm font-medium transition-colors',
+        active ? 'bg-fill-f2 text-label-primary' : 'text-label-secondary hover:bg-fill-f1',
       )}
     >
       {children}
@@ -121,10 +123,20 @@ function FilterChip({ active, onClick, activeClass, children }: {
   )
 }
 
-export function EmptyState({ text }: { text: string }) {
+export function EmptyState({ icon, text, onAdd, actionLabel }: {
+  /** 48px 线性占位图标（label-quaternary 弱化色） */
+  icon: React.ReactNode
+  text: string
+  onAdd: () => void
+  actionLabel: string
+}) {
   return (
-    <div className="rounded-2xl border border-dashed border-neutral-200 bg-white/60 py-14 text-center text-sm text-neutral-400">
-      {text}
+    <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-neutral-200 bg-white/60 py-14 text-center">
+      <div className="text-label-quaternary">{icon}</div>
+      <p className="text-sm text-label-tertiary">{text}</p>
+      <Button type="button" variant="primary" size={44} onClick={onAdd}>
+        {actionLabel}
+      </Button>
     </div>
   )
 }

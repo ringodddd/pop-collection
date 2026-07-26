@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { Plus } from 'lucide-react'
+import { Plus, UtensilsCrossed } from 'lucide-react'
+import { Button } from '@/components/Button'
 import { EntryCard } from '@/components/EntryCard'
 import { ShenzhenMap } from '@/components/ShenzhenMap'
 import { EmptyState } from '@/sections/MediaSection'
@@ -38,8 +39,8 @@ export function RestaurantSection({ entries, onAdd, onEdit, onDelete }: Restaura
 
   const chipCls = (active: boolean) =>
     cn(
-      'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
-      active ? cat.tabActive : 'border-neutral-200 bg-white text-neutral-500 hover:bg-neutral-50',
+      'h-7 rounded-full px-3 text-sm font-medium transition-colors',
+      active ? 'bg-fill-f2 text-label-primary' : 'text-label-secondary hover:bg-fill-f1',
     )
 
   return (
@@ -58,14 +59,10 @@ export function RestaurantSection({ entries, onAdd, onEdit, onDelete }: Restaura
             {d.name}
           </button>
         ))}
-        <button
-          type="button"
-          onClick={onAdd}
-          className="ml-auto inline-flex h-8 items-center gap-1 rounded-full bg-neutral-900 px-3.5 text-xs font-medium text-white transition-colors hover:bg-neutral-700"
-        >
-          <Plus size={14} strokeWidth={2.5} />
+        <Button type="button" variant="primary" size={32} onClick={onAdd} className="ml-auto">
+          <Plus />
           {cat.addLabel}
-        </button>
+        </Button>
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
@@ -82,7 +79,12 @@ export function RestaurantSection({ entries, onAdd, onEdit, onDelete }: Restaura
 
         <div className="lg:col-span-2">
           {visible.length === 0 ? (
-            <EmptyState text="这个区域还没有饭店收藏" />
+            <EmptyState
+              icon={<UtensilsCrossed size={48} strokeWidth={1.2} />}
+              text="这个区域还没有饭店收藏"
+              onAdd={onAdd}
+              actionLabel={cat.addLabel}
+            />
           ) : (
             <div className="grid max-h-[560px] grid-cols-1 gap-3 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
               {visible.map((e) => (

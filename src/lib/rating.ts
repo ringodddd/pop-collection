@@ -15,24 +15,24 @@ export const RATING_LABELS: Record<number, string> = {
 
 export const ratingLabel = (r: number): string => RATING_LABELS[r] ?? '一般'
 
-/** 评分胶囊样式：正分淡绿、负分与 0 均为中性灰 */
+/** 评分胶囊样式：正分状态绿（status-green #16c456）、负分与 0 均为中性灰（label/fill 语义令牌） */
 export function ratingBadgeClass(r: number): string {
-  if (r > 0) return 'border-green-200 bg-green-50 text-green-600'
-  return 'border-neutral-200 bg-neutral-100 text-neutral-500'
+  if (r > 0) return 'border-status-green/25 bg-status-green/10 text-status-green'
+  return 'border-separator bg-fill-f2 text-label-tertiary'
 }
 
-/** 实心不透明评分角标（用于照片卡片上，任何图片底色都清晰）：正分实心绿、负分/0 实心灰 */
+/** 实心不透明评分角标（用于照片卡片上，任何图片底色都清晰）：正分实心状态绿、负分/0 实心中性灰 */
 export function ratingSolidClass(r: number): string {
-  if (r > 0) return 'bg-green-500 text-white'
-  if (r < 0) return 'bg-neutral-500 text-white'
-  return 'bg-neutral-400 text-white'
+  if (r > 0) return 'bg-status-green text-white'
+  if (r < 0) return 'bg-label-tertiary text-white'
+  return 'bg-label-quaternary text-white'
 }
 
-/** 评分对应的颜色 hex（地图钉子等场景用），与 ratingSolidClass 同色系 */
+/** 评分对应的颜色值（地图钉子等场景用），与 ratingSolidClass 同色系、同源设计令牌 */
 export function ratingColor(r: number): string {
-  if (r > 0) return '#22C55E'
-  if (r < 0) return '#737373'
-  return '#A3A3A3'
+  if (r > 0) return '#16c456' /* var(--status-green) */
+  if (r < 0) return 'rgba(0,0,0,0.45)' /* var(--label-tertiary) */
+  return 'rgba(0,0,0,0.3)' /* var(--label-quaternary) */
 }
 
 /** 带符号的评分文案，如 +4 / -2 / 0 */

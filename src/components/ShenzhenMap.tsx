@@ -84,25 +84,48 @@ export function ShenzhenMap({ entries = [], onPick, onPinClick, selectedId, draf
       {pins.map((e) => {
         const px = (e.x ?? 0) * MAP_W
         const py = (e.y ?? 0) * MAP_H
-        const r = 9 + Math.max(-5, Math.min(5, e.rating)) * 1.4
+        // 半径下限 7px，避免低评分钉子过小难点击
+        const r = Math.max(7, 9 + Math.max(-5, Math.min(5, e.rating)) * 1.4)
         const isSel = e.id === selectedId
         return (
           <g
             key={e.id}
             transform={`translate(${px},${py})`}
+            role="button"
+            tabIndex={0}
+            aria-label={`${e.name}，评分 ${e.rating}`}
             onClick={(ev) => {
               ev.stopPropagation()
               onPinClick?.(e.id)
             }}
-            className="cursor-pointer"
+            onKeyDown={(ev) => {
+              if (ev.key === 'Enter' || ev.key === ' ') {
+                ev.preventDefault()
+                ev.stopPropagation()
+                onPinClick?.(e.id)
+              }
+            }}
+            className="group cursor-pointer outline-none"
           >
-            {isSel && <circle r={r + 6} fill="none" stroke="#3A3A3C" strokeWidth={1.5} strokeDasharray="4 3" />}
+            {/* 透明热区：保证至少 16px 半径的可点击面积 */}
+            <circle r={Math.max(16, r + 4)} fill="transparent" />
+            {isSel && <circle r={r + 6} fill="none" stroke="#3A3A3C" strokeWidth={1.5} strokeDasharray="4 3" pointerEvents="none" />}
+            {/* 键盘 focus-visible：status-blue 虚线圈 */}
+            <circle
+              r={r + 9}
+              fill="none"
+              stroke="var(--status-blue, #1783ff)"
+              strokeWidth={2}
+              strokeDasharray="4 3"
+              pointerEvents="none"
+              className="opacity-0 transition-opacity group-focus-visible:opacity-100"
+            />
             <circle
               r={r}
               fill={ratingColor(e.rating)}
               stroke="#FFFFFF"
               strokeWidth={2}
-              className="drop-shadow-sm transition-transform"
+              className="drop-shadow-sm"
             />
             <text
               y={3.5}
@@ -122,8 +145,8 @@ export function ShenzhenMap({ entries = [], onPick, onPinClick, selectedId, draf
       {/* 选址中的临时标记 */}
       {draftPoint && (
         <g transform={`translate(${draftPoint.x * MAP_W},${draftPoint.y * MAP_H})`} pointerEvents="none">
-          <circle r={13} fill="#0A84FF" fillOpacity={0.15} stroke="#0A84FF" strokeWidth={1.5} />
-          <circle r={4.5} fill="#0A84FF" stroke="#fff" strokeWidth={1.5} />
+          <circle r={13} fill="#1783ff" fillOpacity={0.15} stroke="#1783ff" strokeWidth={1.5} />
+          <circle r={4.5} fill="#1783ff" stroke="#fff" strokeWidth={1.5} />
         </g>
       )}
     </svg>

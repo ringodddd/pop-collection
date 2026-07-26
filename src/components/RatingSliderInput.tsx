@@ -23,7 +23,12 @@ export function RatingSliderInput({ value, onChange, accent = '#0A84FF' }: {
             '[&_[data-slot=slider-track]]:bg-neutral-200',
             '[&_[data-slot=slider-range]]:bg-[var(--sa)]',
             '[&_[data-slot=slider-thumb]]:border-[var(--sa)]',
-            '[&_[data-slot=slider-thumb]]:size-3.5',
+            // thumb 20px
+            '[&_[data-slot=slider-thumb]]:size-5',
+            // 透明 ::after 扩大点击热区（thumb 外扩 8px）
+            '[&_[data-slot=slider-thumb]]:after:absolute [&_[data-slot=slider-thumb]]:after:-inset-2 [&_[data-slot=slider-thumb]]:after:content-[""]',
+            // 拖动中 thumb scale(1.1) 120ms（用独立 scale 属性，不与 radix 的内联 transform 冲突）
+            '[&_[data-slot=slider-thumb]]:transition-[color,box-shadow,scale] [&_[data-slot=slider-thumb]]:duration-[120ms] [&_[data-slot=slider-thumb]]:active:[scale:1.1]',
           )}
           style={{ ['--sa' as string]: accent }}
         />
@@ -36,7 +41,7 @@ export function RatingSliderInput({ value, onChange, accent = '#0A84FF' }: {
           {value > 0 ? `+${value}` : value} {ratingLabel(value)}
         </span>
       </div>
-      <div className="flex justify-between text-[10px] text-neutral-400">
+      <div className="flex justify-between text-xs text-neutral-400">
         <span>-5 踩雷</span>
         <span>0 一般</span>
         <span>+5 超爱</span>

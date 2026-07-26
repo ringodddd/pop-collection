@@ -32,6 +32,31 @@
     --sidebar-accent-foreground: 240 5.9% 10%;
     --sidebar-border: 220 13% 91%;
     --sidebar-ring: 217.2 91.2% 59.8%;
+
+    /* ── Kimi 设计令牌（P0-5 地基波） ── */
+    /* 文字层级 label */
+    --label-primary: rgba(0, 0, 0, 0.9);
+    --label-secondary: rgba(0, 0, 0, 0.6);
+    --label-tertiary: rgba(0, 0, 0, 0.45);
+    --label-quaternary: rgba(0, 0, 0, 0.3);
+    /* 填充 fill */
+    --fill-f1: rgba(0, 0, 0, 0.03);
+    --fill-f2: rgba(0, 0, 0, 0.05);
+    --fill-f3: rgba(0, 0, 0, 0.15);
+    /* 分隔线 separator */
+    --separator-s1: rgba(0, 0, 0, 0.13);
+    /* 状态色 status */
+    --status-green: #16c456;
+    --status-danger: #ff3849;
+    --status-blue: #1783ff;
+    /* 遮罩 mask */
+    --mask-base: rgba(0, 0, 0, 0.4);
+    /* 层级 z-index */
+    --z-header: 500;
+    --z-modal-backdrop: 800;
+    --z-modal: 810;
+    --z-dialog: 860;
+    --z-toast: 1000;
   }
 
   .dark {
@@ -76,5 +101,17 @@
   body {
     @apply bg-background text-foreground;
     background-color: #f5f5f7;
+  }
+}
+
+/* 减弱动效偏好兜底：动画/过渡时长压到 ~0 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

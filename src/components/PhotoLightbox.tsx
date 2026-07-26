@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { RatingBadge } from '@/components/RatingBadge'
@@ -11,6 +11,38 @@ export function PhotoLightbox({ entry, open, onClose }: {
   open: boolean
   onClose: () => void
 }) {
+  // render：是否挂载；entered：是否已进入（控制 fade+scale 过渡）
+  const [render, setRender] = useState(false)
+  const [entered, setEntered] = useState(false)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const restoreFocusRef = useRef<HTMLElement | null>(null)
+
+  // 入场 200ms（fade + scale 0.96→1）/ 出场 150ms
+  useEffect(() => {
+    if (open) {
+      setRender(true)
+      // 双 rAF：先以初始态（透明 + 缩小）挂载，下一帧再触发过渡
+      const raf = requestAnimationFrame(() => {
+        requestAnimationFrame(() => setEntered(true))
+      })
+      return () => cancelAnimationFrame(raf)
+    }
+    setEntered(false)
+    const timer = setTimeout(() => setRender(false), 150)
+    return () => clearTimeout(timer)
+  }, [open])
+
+  // 焦点管理：打开时移到关闭按钮，关闭后还原到之前的焦点元素
+  useEffect(() => {
+    if (open) {
+      restoreFocusRef.current = document.activeElement as HTMLElement | null
+      closeRef.current?.focus()
+    } else {
+      restoreFocusRef.current?.focus?.()
+      restoreFocusRef.current = null
+    }
+  }, [open])
+
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
@@ -24,27 +56,36 @@ export function PhotoLightbox({ entry, open, onClose }: {
     }
   }, [open, onClose])
 
-  if (!open || !entry.photo) return null
+  if (!render || !entry.photo) return null
+
+  const duration = entered ? '200ms' : '150ms'
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm"
+      className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center bg-black/90 backdrop-blur-sm transition-opacity ease-out"
+      style={{ opacity: entered ? 1 : 0, transitionDuration: duration }}
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={`${entry.name} 的照片`}
     >
       <button
+        ref={closeRef}
         type="button"
         aria-label="关闭"
         onClick={onClose}
-        className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+        className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--status-blue,#1783ff)]"
       >
         <X size={18} />
       </button>
 
       <div
-        className="relative flex max-h-full max-w-full items-center justify-center"
+        className="relative flex max-h-full max-w-full items-center justify-center transition-[transform,opacity] ease-out"
+        style={{
+          transform: entered ? 'scale(1)' : 'scale(0.96)',
+          opacity: entered ? 1 : 0,
+          transitionDuration: duration,
+        }}
         onClick={(e) => e.stopPropagation()}
       >
         <img
